@@ -196,16 +196,22 @@
     <section class="content">
       <!-- Summary Card -->
       <article class="summary-card">
-        <div class="summary-label">Promedio General:</div>
-        <div class="summary-score" id="overall-score">0.0/20</div>
-        <div class="ring-wrap" aria-hidden="true">
-          <svg viewBox="0 0 64 64">
-            <circle cx="32" cy="32" r="27.68" fill="none" stroke="#3b3748" stroke-width="8.64"></circle>
-            <circle id="ring-progress" cx="32" cy="32" r="27.68" fill="none" stroke="#a5a6f6" stroke-width="8.64" stroke-linecap="butt"></circle>
-          </svg>
+        <div class="summary-top">
+          <div class="summary-top-left">
+            <div class="summary-label">Promedio General:</div>
+            <div class="summary-score" id="overall-score">0.0/20</div>
+          </div>
+          <div class="ring-wrap" aria-hidden="true">
+            <svg viewBox="0 0 64 64">
+              <circle cx="32" cy="32" r="27.68" fill="none" stroke="#3b3748" stroke-width="8.64"></circle>
+              <circle id="ring-progress" cx="32" cy="32" r="27.68" fill="none" stroke="#a5a6f6" stroke-width="8.64" stroke-linecap="butt"></circle>
+            </svg>
+          </div>
         </div>
-        <div class="summary-meta-sem">Semestre actual: <strong id="current-semester">4</strong></div>
-        <div class="summary-meta-credits">Créditos: <strong id="credits-text">0 / 200 completados</strong></div>
+        <div class="summary-meta">
+          <div class="summary-meta-sem">Semestre actual: <strong id="current-semester">4</strong></div>
+          <div class="summary-meta-credits">Créditos: <strong id="credits-text">0 / 200 completados</strong></div>
+        </div>
       </article>
 
       <!-- Semester Chips -->
