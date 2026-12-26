@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#181818" />
+  <meta name="description" content="Control de calificaciones universitarias en tu teléfono." />
+  <title>Tus Notas</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Bloqueo en PC / Escritorio -->
+  <section class="desktop-block" id="desktop-block" aria-live="polite">
+    <p class="desktop-block-text">Tus Notas solo está disponible en celular, lo siento :(</p>
+  </section>
+
+  <main class="app-shell" id="app-shell">
+    <!-- Loading / Error Screen -->
+    <div class="loading-overlay" id="loading-overlay">
+      <div class="spinner" id="loading-spinner"></div>
+      <div class="loading-text" id="loading-text">Cargando tus notas…</div>
+    </div>
+
+    <!-- Asistente de configuración inicial (primera vez) -->
+    <section class="onboarding-overlay hidden" id="onboarding-overlay" aria-label="Configuración inicial">
+      <div class="onboarding-top">
+        <div class="ob-brand">
+          <div class="ob-logo">N</div>
+          <span>Tus Notas</span>
+        </div>
+        <div class="ob-step-label" id="ob-step-label">Paso 1 de 3</div>
+      </div>
+
+      <div class="ob-progress-track">
+        <div class="ob-progress-fill" id="ob-progress-fill" style="width: 33.33%;"></div>
+      </div>
+
+      <form class="ob-form" id="onboarding-form" novalidate>
+        <!-- Paso 1: Perfil -->
+        <div class="ob-step active" data-step="1">
+          <h2>¡Bienvenido!</h2>
+          <p class="ob-desc">Configuremos tu app en menos de un minuto. Todo se guardará en tu teléfono.</p>
+
+          <div class="ob-avatar-preview" id="ob-avatar-preview">?</div>
+
+          <div class="field">
+            <label for="ob-name">¿Cómo te llamas?</label>
+            <input id="ob-name" type="text" placeholder="Ej. Carlos Pérez" required />
+          </div>
+
+          <div class="ob-privacy-note">
+            <span>🔒</span>
+            <span>Esta PWA no recopila ni envía ningún dato. Toda tu información se guarda únicamente en tu celular.</span>
+          </div>
+        </div>
+
+        <!-- Paso 2: Carrera y semestres -->
+        <div class="ob-step" data-step="2">
+          <h2>Tu carrera</h2>
+          <p class="ob-desc">Usaremos estos datos para calcular tu progreso de créditos y organizar tus semestres.</p>
+
+          <div class="field">
+            <label for="ob-career">Nombre de la carrera (opcional)</label>
+            <input id="ob-career" type="text" placeholder="Ej. Ingeniería Informática" />
+          </div>
+          <div class="field">
+            <label for="ob-credits">Total de créditos (UC) de la carrera</label>
+            <input id="ob-credits" type="number" min="1" max="500" value="200" required />
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="ob-total-sem">¿Cuántos semestres?</label>
+              <input id="ob-total-sem" type="number" min="1" max="20" value="8" required />
+            </div>
+            <div class="field">
+              <label for="ob-current-sem">Semestre actual</label>
+              <input id="ob-current-sem" type="number" min="0" max="20" value="1" required />
+            </div>
+          </div>
+          <label class="ob-check">
+            <input type="checkbox" id="ob-include-sem0" />
+            <span>Incluir Semestre 0 (introductorio / propedéutico)</span>
+          </label>
+        </div>
+
+        <!-- Paso 3: Sistema de calificación -->
+        <div class="ob-step" data-step="3">
+          <h2>Sistema de notas</h2>
+
+          <div class="field">
+            <label>Escala de calificación (atajos)</label>
+            <div class="ob-scale-pills">
+              <button type="button" class="ob-pill active" data-max="20" data-pass="10">0 – 20</button>
+              <button type="button" class="ob-pill" data-max="10" data-pass="6">0 – 10</button>
+              <button type="button" class="ob-pill" data-max="100" data-pass="60">0 – 100</button>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="ob-max">Nota máxima</label>
+              <input id="ob-max" type="number" step="any" min="1" max="1000" value="20" required />
+            </div>
+            <div class="field">
+              <label for="ob-pass">Mínima aprobatoria</label>
+              <input id="ob-pass" type="number" step="any" min="0" max="1000" value="10" required />
+            </div>
+          </div>
+        </div>
+
+        <div class="ob-actions">
+          <button type="button" class="btn-text" id="ob-back" style="visibility:hidden;">Atrás</button>
+          <button type="button" class="btn-filled" id="ob-next">Siguiente</button>
+          <button type="submit" class="btn-filled" id="ob-finish" style="display:none;">Empezar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- App Bar -->
+    <header class="app-bar">
+      <button class="icon-btn" id="btn-open-drawer" type="button" aria-label="Menú">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+      <h1 class="app-title">Tus Notas</h1>
+      <button class="avatar" id="btn-avatar" type="button" aria-label="Ajustes de perfil">W</button>
+    </header>
+
+    <!-- Scrollable Body -->
+    <section class="content">
+      <!-- Summary Card -->
+      <article class="summary-card">
+        <div class="summary-label">Promedio General:</div>
+        <div class="summary-score" id="overall-score">0.0/20</div>
+        <div class="ring-wrap" aria-hidden="true">
+          <svg viewBox="0 0 64 64">
+            <circle cx="32" cy="32" r="27.68" fill="none" stroke="#3b3748" stroke-width="8.64"></circle>
+            <circle id="ring-progress" cx="32" cy="32" r="27.68" fill="none" stroke="#a5a6f6" stroke-width="8.64" stroke-linecap="butt"></circle>
+          </svg>
+        </div>
+        <div class="summary-meta-sem">Semestre actual: <strong id="current-semester">4</strong></div>
+        <div class="summary-meta-credits">Créditos: <strong id="credits-text">0 / 200 completados</strong></div>
+      </article>
+
+      <!-- Semester Chips -->
+      <nav class="chips-row" id="chips-row" aria-label="Filtrar por semestre"></nav>
+
+      <!-- Subjects Section -->
+      <div class="section-header">
+        <h2 class="section-title">Asignaturas</h2>
+        <span class="section-subtitle" id="subjects-count"></span>
+      </div>
+      <div class="subjects-list" id="subjects-list"></div>
+    </section>
+
+    <!-- Shared Scrim -->
+    <div class="scrim" id="scrim"></div>
+
+    <!-- Side Navigation Drawer -->
+    <aside class="drawer" id="drawer" aria-label="Menú principal">
+      <div class="drawer-header">
+        <div class="avatar" id="drawer-avatar">W</div>
+        <div>
+          <div class="drawer-user-name" id="drawer-name">Estudiante</div>
+          <div class="drawer-user-sub">Guardado en tu teléfono</div>
+        </div>
+      </div>
+
+      <button class="drawer-item" type="button" id="menu-settings">
+        <span>⚙️</span> Ajustes de carrera y perfil
+      </button>
+      <div class="drawer-divider"></div>
+      <button class="drawer-item" type="button" id="menu-export">
+        <span>⬇️</span> Exportar respaldo (.tusnotas)
+      </button>
+      <button class="drawer-item" type="button" id="menu-import">
+        <span>⬆️</span> Importar respaldo (.tusnotas)
+      </button>
+      <input type="file" id="import-file-input" accept=".tusnotas,.sqlite,.db,.sqlite3" hidden />
+      <div class="drawer-divider"></div>
+      <button class="drawer-item" type="button" id="menu-about">
+        <span>ℹ️</span> Acerca de
+      </button>
+      <button class="drawer-item danger" type="button" id="menu-reset-empty">
+        <span>🧹</span> Borrar todo (empezar en cero)
+      </button>
+
+      <div class="drawer-footer">
+        Tus datos se guardan únicamente en este teléfono. Exporta un archivo <code>.tusnotas</code> para tener copia de seguridad.
+      </div>
+    </aside>
+
+    <!-- FAB Menu -->
+    <div class="fab-menu" id="fab-menu" role="menu">
+      <button class="fab-menu-item" type="button" id="btn-new-subject">Nueva Asignatura</button>
+      <button class="fab-menu-item" type="button" id="btn-new-semester">Nuevo Semestre</button>
+    </div>
+
+    <!-- FAB -->
+    <button class="fab" id="fab-toggle" type="button" aria-label="Agregar" aria-expanded="false">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+    </button>
+
+    <!-- Modal: Crear / Editar Asignatura -->
+    <div class="modal-backdrop" id="modal-subject">
+      <form class="modal" id="form-subject">
+        <div class="modal-head">
+          <h3 id="modal-subject-title">Nueva Asignatura</h3>
+        </div>
+        <input type="hidden" id="subj-id" />
+        <div class="field">
+          <label for="subj-name">Nombre</label>
+          <input id="subj-name" type="text" placeholder="Ej. Cálculo III" required />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="subj-symbol">Símbolo (1–2 car.)</label>
+            <input id="subj-symbol" type="text" maxlength="2" placeholder="∑" value="%" />
+          </div>
+          <div class="field">
+            <label for="subj-credits">Créditos (UC)</label>
+            <input id="subj-credits" type="number" min="0" max="20" value="4" required />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="subj-semester">Semestre</label>
+            <select id="subj-semester"></select>
+          </div>
+          <div class="field">
+            <label for="subj-grade">Nota directa (opcional)</label>
+            <input id="subj-grade" type="number" step="0.01" min="0" max="20" placeholder="Ej. 16.5" />
+          </div>
+        </div>
+        <div class="field-hint">
+          Si luego agregas evaluaciones/cortes dentro de la asignatura, la nota se calculará automáticamente con promedio ponderado.
+        </div>
+        <div class="modal-actions between">
+          <button class="btn-danger" type="button" id="btn-delete-subject" style="display:none;">Eliminar</button>
+          <div style="display:flex;gap:8px;margin-left:auto;">
+            <button class="btn-text" type="button" data-close="modal-subject">Cancelar</button>
+            <button class="btn-filled" type="submit">Guardar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Modal: Detalle y Evaluaciones de Asignatura -->
+    <div class="modal-backdrop" id="modal-detail">
+      <div class="modal">
+        <div class="modal-head">
+          <h3 id="detail-title">Asignatura</h3>
+          <button class="btn-text" type="button" id="btn-edit-from-detail">Editar</button>
+        </div>
+
+        <div class="eval-summary-box">
+          <div>
+            <div style="font-size:12px;color:var(--text-muted);" id="detail-meta">Semestre 4 · 4 UC</div>
+            <div style="font-size:12px;color:var(--text-muted);" id="detail-pct-info">0% evaluado</div>
+          </div>
+          <div class="eval-summary-score" id="detail-score">0.0/20</div>
+        </div>
+
+        <div style="font-size:13px;font-weight:500;color:var(--text-primary);">Evaluaciones / Cortes</div>
+        <div class="eval-list" id="eval-list"></div>
+
+        <form class="eval-add-grid" id="form-eval">
+          <input id="eval-name" type="text" placeholder="Parcial 1" required />
+          <input id="eval-pct" type="number" step="1" min="1" max="100" placeholder="%" required />
+          <input id="eval-grade" type="number" step="0.01" min="0" max="20" placeholder="Nota" required />
+          <button class="btn-filled" type="submit" style="height:36px;padding:0 12px;">+</button>
+        </form>
+
+        <div class="modal-actions">
+          <button class="btn-text" type="button" data-close="modal-detail">Cerrar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Nuevo Semestre -->
+    <div class="modal-backdrop" id="modal-semester">
+      <form class="modal" id="form-semester">
+        <h3>Nuevo Semestre</h3>
+        <div class="field-row">
+          <div class="field">
+            <label for="sem-num">Número</label>
+            <input id="sem-num" type="number" min="0" max="30" required />
+          </div>
+          <div class="field">
+            <label for="sem-name">Etiqueta</label>
+            <input id="sem-name" type="text" placeholder="Semestre 9" />
+          </div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-primary);cursor:pointer;">
+          <input id="sem-current" type="checkbox" checked />
+          Marcar como semestre actual
+        </label>
+        <div class="modal-actions">
+          <button class="btn-text" type="button" data-close="modal-semester">Cancelar</button>
+          <button class="btn-filled" type="submit">Crear</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Modal: Ajustes -->
+    <div class="modal-backdrop" id="modal-settings">
+      <form class="modal" id="form-settings">
+        <h3>Ajustes</h3>
+        <div class="field">
+          <label for="cfg-name">Tu nombre</label>
+          <input id="cfg-name" type="text" required />
+        </div>
+        <div class="field">
+          <label for="cfg-career">Carrera</label>
+          <input id="cfg-career" type="text" placeholder="Ej. Ingeniería Informática" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="cfg-credits">Créditos de la carrera</label>
+            <input id="cfg-credits" type="number" min="1" max="500" required />
+          </div>
+          <div class="field">
+            <label for="cfg-pass">Nota aprobatoria</label>
+            <input id="cfg-pass" type="number" step="any" min="0" max="1000" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="cfg-max">Escala máxima</label>
+          <input id="cfg-max" type="number" step="any" min="1" max="1000" required />
+        </div>
+        <div class="modal-actions">
+          <button class="btn-text" type="button" data-close="modal-settings">Cancelar</button>
+          <button class="btn-filled" type="submit">Guardar</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Modal: Acerca de -->
+    <div class="modal-backdrop" id="modal-about">
+      <div class="modal">
+        <div class="modal-head">
+          <h3>Acerca de</h3>
+        </div>
+        <div class="about-box">
+          <div class="about-title">Tus Notas</div>
+          <p class="about-text">
+            Esta PWA <strong>no recopila ningún tipo de datos</strong> ni envía información a servidores externos.
+          </p>
+          <p class="about-text">
+            Todo queda almacenado directamente en tu celular. Si cambias de dispositivo o borras los datos del navegador, recuerda exportar antes tu respaldo (<code>.tusnotas</code>) desde el menú.
+          </p>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-filled" type="button" data-close="modal-about">Entendido</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.12.0/sql-wasm.js"></script>
+  <script src="./db.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
