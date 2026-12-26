@@ -45,8 +45,7 @@
 }
 
 html, body {
-  height: 100%;
-  overflow: hidden;
+  min-height: 100%;
   background: var(--bg-outer);
   color: var(--text-primary);
   font-family: 'Roboto', system-ui, -apple-system, sans-serif;
@@ -55,8 +54,7 @@ html, body {
 body {
   display: flex;
   justify-content: center;
-  align-items: stretch;
-  overscroll-behavior: none;
+  align-items: flex-start;
 }
 
 /* Desktop Blocker (solo teléfono) */
@@ -84,15 +82,13 @@ body {
   line-height: 1.5;
 }
 
-/* App Shell — full screen en teléfono con layout flex */
+/* App Shell — full screen en teléfono */
 .app-shell {
   position: relative;
   width: 100%;
-  height: 100%;
   height: 100dvh;
+  min-height: 100dvh;
   background: var(--bg-app);
-  display: flex;
-  flex-direction: column;
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -114,15 +110,14 @@ body {
 
 /* Onboarding Wizard */
 .onboarding-overlay {
-  position: fixed;
+  position: absolute;
   inset: 0;
   background: var(--bg-app);
   z-index: 85;
   display: flex;
   flex-direction: column;
-  padding: calc(18px + env(safe-area-inset-top, 0px)) 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  padding: 32px 22px 28px;
   overflow-y: auto;
-  overscroll-behavior: contain;
 }
 
 .onboarding-overlay.hidden {
@@ -528,13 +523,14 @@ body {
 /* Top App Bar */
 .app-bar {
   position: relative;
-  flex-shrink: 0;
   width: 100%;
-  min-height: 56px;
-  padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 6px 4px;
+  height: 54px;
+  margin-top: 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding-left: 4px;
+  padding-right: 12px;
   z-index: 5;
 }
 
@@ -583,95 +579,95 @@ body {
   cursor: pointer;
 }
 
-/* Scrollable body — solo hace scroll cuando realmente hay contenido */
+/* Scrollable body */
 .content {
-  flex: 1;
-  min-height: 0;
+  position: absolute;
+  top: 78px;
+  left: 0;
+  right: 0;
+  bottom: 0;
   overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-  padding: 12px 16px calc(92px + env(safe-area-inset-bottom, 0px));
+  padding: 28px 17px 116px;
   scrollbar-width: none;
 }
 .content::-webkit-scrollbar {
   display: none;
 }
 
-/* Summary Card — responsive, sin alturas rígidas */
+/* Summary Card (360 × 143) */
 .summary-card {
   position: relative;
   width: 100%;
-  padding: 16px;
+  height: 143px;
   background: var(--bg-card);
   border: 1px solid var(--border-outline);
   border-radius: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.summary-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.summary-top-left {
-  min-width: 0;
 }
 
 .summary-label {
+  position: absolute;
+  left: 16px;
+  top: 15px;
   font-size: 16px;
   font-weight: 500;
-  line-height: 22px;
+  line-height: 24px;
   color: var(--text-primary);
   letter-spacing: 0.15px;
 }
 
 .summary-score {
-  margin-top: 4px;
-  font-size: clamp(26px, 8vw, 32px);
+  position: absolute;
+  left: 16px;
+  top: 43px;
+  font-size: 32px;
   font-weight: 400;
-  line-height: 1.15;
+  line-height: 36px;
   color: var(--accent-lavender);
 }
 
 .ring-wrap {
-  width: 60px;
-  height: 60px;
-  flex-shrink: 0;
+  position: absolute;
+  right: 16px;
+  top: 15px;
+  width: 64px;
+  height: 64px;
 }
 
 .ring-wrap svg {
   display: block;
-  width: 100%;
-  height: 100%;
+  width: 64px;
+  height: 64px;
   transform: rotate(-90deg);
 }
 
-.summary-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.summary-meta-sem,
-.summary-meta-credits {
-  font-size: clamp(14px, 3.8vw, 15.5px);
+.summary-meta-sem {
+  position: absolute;
+  left: 16px;
+  top: 84px;
+  font-size: 16px;
   font-weight: 400;
-  line-height: 22px;
-  letter-spacing: 0.25px;
+  line-height: 24px;
+  letter-spacing: 0.4px;
   color: var(--text-white);
   display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 6px;
+  gap: 6px;
 }
 
 .summary-meta-sem strong {
   font-weight: 700;
   color: var(--text-sem-val);
+}
+
+.summary-meta-credits {
+  position: absolute;
+  left: 16px;
+  top: 108px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: 0.3px;
+  color: var(--text-white);
 }
 
 .summary-meta-credits strong {
