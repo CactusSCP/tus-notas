@@ -444,17 +444,15 @@
         <div class="modal-head">
           <h3>Agregar a pantalla de inicio</h3>
         </div>
-        <div class="about-box">
-          <p class="about-text">
-            1. Toca el botón <strong>Compartir</strong> (el cuadro con flecha hacia arriba) en la barra de Safari.
-          </p>
-          <p class="about-text">
-            2. Desliza y elige <strong>Agregar a pantalla de inicio</strong>.
-          </p>
-          <p class="about-text">
-            3. Toca <strong>Agregar</strong> y listo, quedará como una app normal.
-          </p>
-        </div>
+        <p class="about-text">
+          1. Toca el botón <strong>Compartir</strong> (el cuadro con flecha hacia arriba) en la barra de Safari.
+        </p>
+        <p class="about-text">
+          2. Desliza y elige <strong>Agregar a pantalla de inicio</strong>.
+        </p>
+        <p class="about-text">
+          3. Toca <strong>Agregar</strong> y listo, quedará como una app normal.
+        </p>
         <div class="modal-actions">
           <button class="btn-filled" type="button" data-close="modal-install-ios">Entendido</button>
         </div>
@@ -467,18 +465,36 @@
         <div class="modal-head">
           <h3>Acerca de</h3>
         </div>
-        <div class="about-box">
-          <div class="about-title">Tus Notas</div>
-          <p class="about-text">
-            Esta PWA <strong>no recopila ningún tipo de datos</strong> ni envía información a servidores externos.
-          </p>
-          <p class="about-text">
-            Todo queda almacenado directamente en tu celular. Si cambias de dispositivo o borras los datos del navegador, recuerda exportar antes tu respaldo (<code>.tusnotas</code>) desde el menú.
-          </p>
-        </div>
+        <div class="about-title">Tus Notas</div>
+        <p class="about-text">
+          Esta PWA <strong>no recopila ningún tipo de datos</strong> ni envía información a servidores externos.
+        </p>
+        <p class="about-text">
+          Todo queda almacenado directamente en tu celular. Si cambias de dispositivo o borras los datos del navegador, recuerda exportar antes tu respaldo (<code>.tusnotas</code>) desde el menú.
+        </p>
+        <button type="button" class="ob-install-btn" id="btn-open-readme">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+          <span>Leer preguntas frecuentes (README)</span>
+        </button>
         <div class="modal-actions">
           <button class="btn-filled" type="button" data-close="modal-about">Entendido</button>
         </div>
+      </div>
+    </div>
+
+    <!-- Modal: Lector de README -->
+    <div class="modal-backdrop" id="modal-readme">
+      <div class="modal modal-readme">
+        <div class="modal-head">
+          <h3>Preguntas frecuentes</h3>
+          <button class="btn-text" type="button" data-close="modal-readme">Cerrar</button>
+        </div>
+        <div class="readme-body" id="readme-body">Cargando…</div>
       </div>
     </div>
 

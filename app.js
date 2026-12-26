@@ -495,6 +495,60 @@ $('form-semester').addEventListener('submit', async (e) => {
 $('menu-settings').addEventListener('click', openSettingsModal);
 $('menu-about').addEventListener('click', () => openModal('modal-about'));
 
+// --- Lector de README dentro de la app ---
+function renderSimpleMarkdown(md) {
+  const lines = md.replace(/\r\n/g, '\n').split('\n');
+  let html = '';
+  let inList = false;
+
+  const formatInline = (text) =>
+    escapeHtml(text)
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.+?)\*/g, '<em>$1</em>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>');
+
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) {
+      if (inList) {
+        html += '</ul>';
+        inList = false;
+      }
+      continue;
+    }
+    if (line.startsWith('## ')) {
+      if (inList) { html += '</ul>'; inList = false; }
+      html += `<h2>${formatInline(line.slice(3))}</h2>`;
+    } else if (line.startsWith('# ')) {
+      if (inList) { html += '</ul>'; inList = false; }
+      html += `<h1>${formatInline(line.slice(2))}</h1>`;
+    } else if (line.startsWith('- ')) {
+      if (!inList) { html += '<ul>'; inList = true; }
+      html += `<li>${formatInline(line.slice(2))}</li>`;
+    } else {
+      if (inList) { html += '</ul>'; inList = false; }
+      html += `<p>${formatInline(line)}</p>`;
+    }
+  }
+  if (inList) html += '</ul>';
+  return html;
+}
+
+$('btn-open-readme').addEventListener('click', async () => {
+  closeModal('modal-about');
+  openModal('modal-readme');
+  const box = $('readme-body');
+  box.textContent = 'Cargando…';
+  try {
+    const res = await fetch('./README.md');
+    if (!res.ok) throw new Error('No encontrado');
+    const text = await res.text();
+    box.innerHTML = renderSimpleMarkdown(text);
+  } catch (_) {
+    box.textContent = 'No se pudo cargar el README en este momento.';
+  }
+});
+
 // --- Instalar PWA en pantalla principal ---
 let deferredInstallPrompt = null;
 const installBtn = $('menu-install');

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tus-notas-v16';
+const CACHE_NAME = 'tus-notas-v17';
 const LOCAL_ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const LOCAL_ASSETS = [
   './app.js',
   './manifest.json',
   './icon.svg',
+  './README.md',
 ];
 
 const EXTERNAL_ASSETS = [

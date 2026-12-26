@@ -399,14 +399,56 @@ body {
   cursor: not-allowed;
 }
 
-.about-box {
+.modal-readme {
+  max-height: 86vh;
+}
+
+.readme-body {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  background: var(--bg-card);
-  border: 1px solid var(--border-outline);
-  border-radius: 12px;
-  padding: 14px;
+  gap: 8px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-primary);
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.readme-body h1 {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--accent-primary);
+  margin-bottom: 2px;
+}
+
+.readme-body h2 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent-lavender);
+  margin-top: 10px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border-outline);
+}
+
+.readme-body ul {
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.readme-body li {
+  color: var(--text-muted);
+}
+
+.readme-body strong {
+  color: var(--text-white);
+}
+
+.readme-body code {
+  color: var(--accent-lavender);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
 }
 
 .about-title {
