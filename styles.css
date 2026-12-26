@@ -382,6 +382,23 @@ body {
   margin-top: 4px;
 }
 
+.reset-phrase-box {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  border: 1px solid rgba(242, 184, 181, 0.25);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  user-select: all;
+}
+
+.btn-danger:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .about-box {
   display: flex;
   flex-direction: column;

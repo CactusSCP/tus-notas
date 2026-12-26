@@ -482,6 +482,42 @@
       </div>
     </div>
 
+    <!-- Modal: Confirmar borrar todo (Paso 1) -->
+    <div class="modal-backdrop" id="modal-reset-1">
+      <div class="modal">
+        <div class="modal-head">
+          <h3>¿Eliminar todos tus datos?</h3>
+        </div>
+        <p class="about-text">
+          Se borrarán todos tus semestres, asignaturas, evaluaciones y ajustes de este celular. Esta acción no se puede deshacer a menos que tengas un respaldo (<code>.tusnotas</code>).
+        </p>
+        <div class="modal-actions">
+          <button class="btn-text" type="button" data-close="modal-reset-1">Cancelar</button>
+          <button class="btn-danger" type="button" id="btn-reset-step1-confirm">Sí, continuar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Confirmar borrar todo (Paso 2 — escribir frase) -->
+    <div class="modal-backdrop" id="modal-reset-2">
+      <form class="modal" id="form-reset-confirm">
+        <div class="modal-head">
+          <h3>Confirmación final</h3>
+        </div>
+        <p class="about-text">
+          Para eliminar todo, por favor escribe exactamente:
+        </p>
+        <div class="reset-phrase-box">Estoy seguro de eliminar todo</div>
+        <div class="field">
+          <input id="reset-confirm-input" type="text" placeholder="Escribe la frase aquí" autocomplete="off" autocorrect="off" spellcheck="false" />
+        </div>
+        <div class="modal-actions">
+          <button class="btn-text" type="button" data-close="modal-reset-2">Cancelar</button>
+          <button class="btn-danger" type="submit" id="btn-reset-final" disabled>Eliminar todo</button>
+        </div>
+      </form>
+    </div>
+
     <!-- Toast -->
     <div class="toast" id="toast"></div>
   </main>

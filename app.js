@@ -577,12 +577,33 @@ $('import-file-input').addEventListener('change', async (e) => {
   e.target.value = '';
 });
 
-$('menu-reset-empty').addEventListener('click', async () => {
-  closeOverlays();
-  if (!confirm('¿Borrar todo y volver a la configuración inicial?')) return;
+const RESET_PHRASE = 'Estoy seguro de eliminar todo';
+
+$('menu-reset-empty').addEventListener('click', () => {
+  openModal('modal-reset-1');
+});
+
+$('btn-reset-step1-confirm').addEventListener('click', () => {
+  closeModal('modal-reset-1');
+  $('reset-confirm-input').value = '';
+  $('btn-reset-final').disabled = true;
+  openModal('modal-reset-2');
+  setTimeout(() => $('reset-confirm-input').focus(), 50);
+});
+
+$('reset-confirm-input').addEventListener('input', () => {
+  const matches = $('reset-confirm-input').value.trim() === RESET_PHRASE;
+  $('btn-reset-final').disabled = !matches;
+});
+
+$('form-reset-confirm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if ($('reset-confirm-input').value.trim() !== RESET_PHRASE) return;
+  closeModal('modal-reset-2');
   await NotasDB.resetAllData(false);
   state.selectedSemestreId = 'todos';
   showOnboarding();
+  showToast('Todos los datos fueron eliminados');
 });
 
 // Guardar ajustes
