@@ -823,10 +823,28 @@ $('onboarding-form').addEventListener('submit', async (e) => {
   showToast(`¡Bienvenido, ${nombre}!`);
 });
 
-// --- Service Worker (PWA Offline) ---
+// --- Service Worker (PWA Offline + Auto-actualización) ---
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  let swRefreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (swRefreshing) return;
+    swRefreshing = true;
+    window.location.reload();
+  });
+
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker
+      .register('./sw.js')
+      .then((reg) => {
+        // Comprobar actualizaciones al abrir y al volver a la app
+        reg.update().catch(() => {});
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            reg.update().catch(() => {});
+          }
+        });
+      })
+      .catch(() => {});
   });
 }
 
