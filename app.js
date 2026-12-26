@@ -494,6 +494,67 @@ $('form-semester').addEventListener('submit', async (e) => {
 // Drawer acciones
 $('menu-settings').addEventListener('click', openSettingsModal);
 $('menu-about').addEventListener('click', () => openModal('modal-about'));
+
+// --- Instalar PWA en pantalla principal ---
+let deferredInstallPrompt = null;
+const installBtn = $('menu-install');
+const obInstallBtn = $('ob-install-btn');
+
+function isRunningStandalone() {
+  return (
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true
+  );
+}
+
+function isIOS() {
+  return /iphone|ipad|ipod/i.test(navigator.userAgent);
+}
+
+function syncInstallButtonsVisibility() {
+  const hide = isRunningStandalone();
+  if (installBtn) installBtn.style.display = hide ? 'none' : 'flex';
+  if (obInstallBtn) obInstallBtn.style.display = hide ? 'none' : 'inline-flex';
+}
+
+syncInstallButtonsVisibility();
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  syncInstallButtonsVisibility();
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  if (installBtn) installBtn.style.display = 'none';
+  if (obInstallBtn) obInstallBtn.style.display = 'none';
+  showToast('¡App instalada!');
+});
+
+async function handleInstallClick() {
+  closeOverlays();
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    if (outcome === 'accepted') {
+      if (installBtn) installBtn.style.display = 'none';
+      if (obInstallBtn) obInstallBtn.style.display = 'none';
+    }
+  } else if (isIOS()) {
+    openModal('modal-install-ios');
+  } else {
+    showToast('Abre el menú del navegador y elige "Instalar app" o "Agregar a pantalla principal"');
+  }
+}
+
+if (installBtn) {
+  installBtn.addEventListener('click', handleInstallClick);
+}
+if (obInstallBtn) {
+  obInstallBtn.addEventListener('click', handleInstallClick);
+}
 $('menu-export').addEventListener('click', () => {
   closeOverlays();
   exportBackup();
@@ -556,13 +617,17 @@ document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
 
 // --- Onboarding Wizard (primera vez) ---
 let obStep = 1;
-const OB_TOTAL_STEPS = 3;
+const OB_TOTAL_STEPS = 4;
 
 function updateOnboardingStep(step) {
   obStep = Math.max(1, Math.min(OB_TOTAL_STEPS, step));
   document.querySelectorAll('.ob-step').forEach((el) => {
     el.classList.toggle('active', Number(el.dataset.step) === obStep);
   });
+  const obBrand = $('ob-brand');
+  if (obBrand) {
+    obBrand.classList.toggle('hidden-brand', obStep === 1);
+  }
   $('ob-step-label').textContent = `Paso ${obStep} de ${OB_TOTAL_STEPS}`;
   $('ob-progress-fill').style.width = `${(obStep / OB_TOTAL_STEPS) * 100}%`;
   $('ob-back').style.visibility = obStep === 1 ? 'hidden' : 'visible';
@@ -625,12 +690,12 @@ $('ob-include-sem0').addEventListener('change', () => {
 
 $('ob-back').addEventListener('click', () => updateOnboardingStep(obStep - 1));
 $('ob-next').addEventListener('click', () => {
-  if (obStep === 1 && !$('ob-name').value.trim()) {
+  if (obStep === 2 && !$('ob-name').value.trim()) {
     $('ob-name').focus();
     showToast('Escribe tu nombre para continuar');
     return;
   }
-  if (obStep === 2) {
+  if (obStep === 3) {
     const totalSem = Number($('ob-total-sem').value);
     const includeSem0 = $('ob-include-sem0').checked;
     const minSem = includeSem0 ? 0 : 1;
