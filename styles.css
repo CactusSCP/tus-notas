@@ -909,11 +909,11 @@ body {
   pointer-events: auto;
 }
 
-/* FAB & FAB Menu */
+/* FAB & FAB Menu — siempre fijo en la misma posición */
 .fab {
   position: absolute;
-  right: 24px;
-  bottom: 36px;
+  right: 20px;
+  bottom: calc(28px + env(safe-area-inset-bottom, 0px));
   width: 56px;
   height: 56px;
   border: none;
@@ -926,7 +926,7 @@ body {
   justify-content: center;
   cursor: pointer;
   z-index: 35;
-  transition: right 0.2s ease, bottom 0.2s ease, filter 0.15s ease;
+  transition: filter 0.15s ease;
 }
 
 .fab:hover {
@@ -937,19 +937,14 @@ body {
   transition: transform 0.2s ease;
 }
 
-.fab.open {
-  right: 16px;
-  bottom: 36px;
-}
-
 .fab.open svg {
   transform: rotate(45deg);
 }
 
 .fab-menu {
   position: absolute;
-  right: 16px;
-  bottom: 104px;
+  right: 20px;
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
   align-items: flex-end;

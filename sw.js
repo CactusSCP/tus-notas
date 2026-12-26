@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tus-notas-v17';
+const CACHE_NAME = 'tus-notas-v18';
 const LOCAL_ASSETS = [
   './',
   './index.html',
